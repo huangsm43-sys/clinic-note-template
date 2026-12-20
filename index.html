@@ -744,6 +744,7 @@
           <button class="btn btn-preset" data-preset="uti">UTI</button>
           <button class="btn btn-preset" data-preset="fuo">FUO</button>
           <button class="btn btn-preset" data-preset="vac">疫苗</button>
+          <button class="btn btn-preset" data-preset="heme">HEME</button>
         </div>
 
         <button class="btn btn-reset" id="resetBtn" title="重設所有欄位與註解">全部重設</button>
@@ -1053,6 +1054,51 @@
               { key: 'ln_prev', type: 'tri', label: 'prev similar episode', defaultState: '-', placeholder: '註解' }
             ]
           ]
+        },
+        {
+          id: 'q_heme',
+          name: '血液/貧血/健檢',
+          desc: 'School Health Exam / Anemia Follow-up',
+          defaultEnabled: false,
+          rows: [
+            [
+              { key: 'heme_ref_reason', label: 'Referral reason (e.g., MCV 70 fL, Hb __)', type: 'text', defaultVal: '', wide: true }
+            ],
+            [
+              { key: 'heme_prior_hx', label: 'Prior hx / lab summary', type: 'text', defaultVal: '', wide: true }
+            ],
+            [
+              { key: 'heme_asymp', label: 'Asymptomatic', type: 'tri', defaultState: '-' },
+              { key: 'heme_fatigue', label: 'Fatigue / dizziness / palpitation / DOE', type: 'tri', defaultState: '' }
+            ],
+            [
+              { key: 'heme_pallor_hx', label: 'Pale appearance', type: 'tri', defaultState: '-' },
+              { key: 'heme_pica', label: 'Pica', type: 'tri', defaultState: '-' },
+              { key: 'heme_hemolysis_hx', label: 'Dark urine / jaundice', type: 'tri', defaultState: '-' }
+            ],
+            [
+              { key: 'heme_picky_diet', label: 'Picky eating / low red meat intake', type: 'tri', defaultState: '' }
+            ],
+            [
+              { key: 'heme_menarche', label: 'Menarche (y/o)', type: 'text', defaultVal: '', wide: true },
+              { key: 'heme_menorrhagia', label: 'Menorrhagia / clots', type: 'tri', defaultState: '' }
+            ],
+            [
+              { key: 'heme_cycle', label: 'Cycle (duration / interval)', type: 'text', defaultVal: '', wide: true }
+            ],
+            [
+              { key: 'heme_fh_thal', label: 'FH: thalassemia / anemia (F/M)', type: 'tri', defaultState: '' }
+            ],
+            [
+              { key: 'heme_pe_general', label: 'Well-appearing, active', type: 'tri', defaultState: '+' },
+              { key: 'heme_pe_conjunctiva', label: 'Pale conjunctiva', type: 'tri', defaultState: '' },
+              { key: 'heme_pe_sclera', label: 'Icteric sclera', type: 'tri', defaultState: '-' }
+            ],
+            [
+              { key: 'heme_pe_murmur', label: 'Heart murmur', type: 'tri', defaultState: '-' },
+              { key: 'heme_pe_hsm', label: 'Hepatosplenomegaly', type: 'tri', defaultState: '-' }
+            ]
+          ]
         }
       ];
 
@@ -1062,7 +1108,8 @@
         rash: ['q_base', 'q_rash'],
         uti: ['q_base', 'q_uti'],
         fuo: ['q_base', 'q_ln', 'q_rash'],
-        vac: ['q_vac']
+        vac: ['q_vac'],
+        heme: ['q_heme']
       };
 
       // ---------- State ----------

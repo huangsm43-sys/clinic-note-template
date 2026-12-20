@@ -716,6 +716,10 @@
       accent-color: var(--accent);
       cursor: pointer;
     }
+    .field-row .btn[aria-pressed="true"] { background: var(--accent-hover); color: white; }
+    .field-row strong { font-size: 13px; min-width: 108px; }
+    .toggle-unit { max-width: 100%; flex-wrap: wrap; }
+    .tri-chip { white-space: normal; text-align: left; }
   </style>
 </head>
 <body>
@@ -745,6 +749,8 @@
           <button class="btn btn-preset" data-preset="fuo">FUO</button>
           <button class="btn btn-preset" data-preset="vac">疫苗</button>
           <button class="btn btn-preset" data-preset="heme">HEME</button>
+          <button class="btn btn-preset" data-preset="asthma">氣喘追蹤</button>
+          <button class="btn btn-preset" data-preset="asthmaHx">疑似氣喘病史</button>
         </div>
 
         <button class="btn btn-reset" id="resetBtn" title="重設所有欄位與註解">全部重設</button>
@@ -818,6 +824,9 @@
       'use strict';
 
       // ---------- Module Definitions ----------
+      const symptom = (key, label) => ({ key, label, type: 'tri', defaultState: '' });
+      const choice = (key, label, options) => ({ key, label, options, type: 'choice' });
+      const asthmaPlan = '兒童氣喘症狀衛教與問卷';
       const MODULES = [
         {
           id: 'q_base',
@@ -1099,8 +1108,38 @@
               { key: 'heme_pe_hsm', label: 'Hepatosplenomegaly', type: 'tri', defaultState: '-' }
             ]
           ]
+        },
+        {
+          id: 'q_asthma', name: '氣喘追蹤', desc: 'Asthma / suspected asthma', defaultEnabled: false,
+          rows: [
+            [symptom('uri_cough', 'cough'), symptom('uri_sp', 'Sp')],
+            [symptom('as_parox', 'paroxysmal cough'), symptom('as_ex', 'post-exertional cough')],
+            [symptom('as_cold', 'cough after drinking cold water')],
+            [symptom('uri_wheez', 'wheezing'), symptom('uri_dyspnea', 'SOB episodes')],
+            [symptom('uri_night_cough', 'nocturnal cough'), symptom('as_wake', 'night waking due to dyspnea or cough')],
+            [symptom('uri_ex_intol', 'decreased exercise tolerance'), symptom('as_saba', 'SABA use >2 times/week')],
+            [choice('as_day', 'Daytime', ['≤2 times/week', '>2 times/week but not daily', 'once daily', '>1 time/day'])],
+            [choice('as_night', 'Nighttime', ['≤2 times/month', '>2 times/month to 1 time/week', '>1 time/week'])],
+            [choice('as_severity', 'Asthma severity', ['intermittent', 'mild persistent', 'moderate persistent', 'severe persistent'])],
+            [choice('as_control', 'Asthma control', ['well controlled', 'partially controlled', 'poorly controlled'])]
+          ]
+        },
+        {
+          id: 'q_asthma_hx', name: '疑似氣喘病史', desc: 'Prior episodes and response', defaultEnabled: false,
+          rows: [
+            [symptom('as_episodes', 'Acute episodes of wheezing or asthma-like symptoms >2/year')],
+            [symptom('as_between', 'Asthma-like symptoms between wheezing episodes')],
+            [{ key: 'as_response', type: 'text', label: 'Response to SABA/ICS', wide: true, placeholder: 'SABA、ICS 各自的反應與使用時間' }]
+          ]
         }
       ];
+      const sharedSymptoms = new Set(MODULES.find(m => m.id === 'q_asthma').rows.flat()
+        .filter(item => item.key.startsWith('uri_')).map(item => item.key));
+
+      function visibleRow(mod, row) {
+        return mod.id === 'q_uri' && activeModules.has('q_asthma')
+          ? row.filter(item => !sharedSymptoms.has(item.key)) : row;
+      }
 
       const PRESETS = {
         uri: ['q_base', 'q_uri'],
@@ -1109,7 +1148,9 @@
         uti: ['q_base', 'q_uti'],
         fuo: ['q_base', 'q_ln', 'q_rash'],
         vac: ['q_vac'],
-        heme: ['q_heme']
+        heme: ['q_heme'],
+        asthma: ['q_asthma'],
+        asthmaHx: ['q_asthma_hx']
       };
 
       // ---------- State ----------
@@ -1128,7 +1169,7 @@
 
       function initDefaultState() {
         activeModules = new Set(MODULES.filter(m => m.defaultEnabled).map(m => m.id));
-        subToggles = { uri_asthma: false };
+        subToggles = { uri_asthma: false, plan: false };
         fields = {};
 
         MODULES.forEach(mod => {
@@ -1139,12 +1180,15 @@
           allRows.forEach(row => {
             row.forEach(item => {
               if (item.type === 'tri') {
-                fields[item.key] = {
-                  state: item.defaultState,
+                fields[item.key] ??= {
+                  get state() {
+                    return this.selectedState ?? (activeModules.has('q_asthma') && sharedSymptoms.has(item.key) ? '' : item.defaultState);
+                  },
+                  set state(value) { this.selectedState = value; },
                   note: '',
                   showNote: false
                 };
-              } else if (item.type === 'text') {
+              } else if (item.type === 'text' || item.type === 'choice') {
                 fields[item.key] = { val: item.defaultVal || '' };
               } else if (item.type === 'doneToggle') {
                 fields[item.key] = { state: item.defaultState || 'done' };
@@ -1173,6 +1217,7 @@
 
       // ---------- Plain Text Generator ----------
       function formatItem(item) {
+        if (item.type === 'choice') return item.label + ': ' + fields[item.key].val;
         if (item.type === 'tri') {
           const f = fields[item.key];
           const note = (f.note || '').trim();
@@ -1231,7 +1276,7 @@
             const prefix = row.find(item => item.type === 'prefix')?.prefix;
             const parts = [];
             let hasFever = false;
-            row.forEach(item => {
+            visibleRow(mod, row).forEach(item => {
               if (item.type === 'prefix') return;
               const label = item.label.trim().toLowerCase();
               const text = formatItem(item);
@@ -1252,6 +1297,7 @@
           });
         });
 
+        if (activeModules.has('q_asthma') && subToggles.plan) lines.push('Plan: ' + asthmaPlan);
         const output = [`${formatMMDD()} OPD:`, ...fever, ...contextualFever, ...lines, ...contact];
         if (ap.length || ac.length) output.push([...ap, ...ac].join(', '));
         return output.join('\n');
@@ -1312,6 +1358,28 @@
             span.className = 'row-prefix';
             span.textContent = item.prefix;
             rowEl.appendChild(span);
+            return;
+          }
+
+          if (item.type === 'choice') {
+            rowEl.setAttribute('role', 'group');
+            rowEl.setAttribute('aria-label', item.label);
+            const title = document.createElement('strong');
+            title.textContent = item.label;
+            rowEl.append(title);
+            const field = fields[item.key];
+            for (const option of item.options) {
+              const btn = document.createElement('button');
+              btn.className = 'btn btn-preset';
+              btn.textContent = option;
+              btn.setAttribute('aria-pressed', field.val === option);
+              btn.onclick = () => {
+                field.val = field.val === option ? '' : option;
+                for (const b of rowEl.querySelectorAll('button')) b.setAttribute('aria-pressed', b.textContent === field.val);
+                updateOutput();
+              };
+              rowEl.append(btn);
+            }
             return;
           }
 
@@ -1503,9 +1571,21 @@
           const body = document.createElement('div');
           body.className = 'module-body';
 
-          mod.rows.forEach(row => {
-            body.appendChild(createRowEl(row));
-          });
+          const appendRow = row => {
+            const visible = visibleRow(mod, row);
+            if (visible.length) body.appendChild(createRowEl(visible));
+          };
+          mod.rows.forEach(appendRow);
+          if (mod.id === 'q_asthma') {
+            const label = document.createElement('label');
+            label.className = 'field-row';
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.checked = !!subToggles.plan;
+            box.onchange = () => { subToggles.plan = box.checked; updateOutput(); };
+            label.append(box, '附加 Plan：' + asthmaPlan);
+            body.append(label);
+          }
 
           if (mod.subToggle) {
             const st = mod.subToggle;
@@ -1522,9 +1602,7 @@
             body.appendChild(toggleBtn);
 
             if (isOpen) {
-              st.rows.forEach(row => {
-                body.appendChild(createRowEl(row));
-              });
+              st.rows.forEach(appendRow);
             }
           }
 

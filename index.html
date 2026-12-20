@@ -1170,8 +1170,7 @@
       }
 
       function generateOutput() {
-        const lines = [];
-        lines.push(`${formatMMDD()} OPD:`);
+        const fever = [], contextualFever = [], lines = [], ap = [], ac = [];
 
         MODULES.forEach(mod => {
           if (!activeModules.has(mod.id)) return;
@@ -1182,21 +1181,32 @@
           }
 
           allRows.forEach(row => {
-            let prefix = '';
+            const prefix = row.find(item => item.type === 'prefix')?.prefix;
             const parts = [];
+            let hasFever = false;
             row.forEach(item => {
-              if (item.type === 'prefix') {
-                prefix = item.prefix;
-              } else {
-                parts.push(formatItem(item));
-              }
+              if (item.type === 'prefix') return;
+              const label = item.label.trim().toLowerCase();
+              const text = formatItem(item);
+              // Keep vaccine history and today's findings with their own prefixes.
+              if (prefix) {
+                if (label === 'fever') hasFever = true;
+                parts.push(text);
+              } else if (label === 'fever') fever.push(text);
+              else if (label === 'ap') ap.push(text);
+              else if (label === 'ac') ac.push(text);
+              else parts.push(text);
             });
+            if (!parts.length) return;
             const joined = parts.join(', ');
-            lines.push(prefix ? `${prefix} ${joined}` : joined);
+            const target = hasFever ? contextualFever : lines;
+            target.push(prefix ? `${prefix} ${joined}` : joined);
           });
         });
 
-        return lines.join('\n');
+        const output = [`${formatMMDD()} OPD:`, ...fever, ...contextualFever, ...lines];
+        if (ap.length || ac.length) output.push([...ap, ...ac].join(', '));
+        return output.join('\n');
       }
 
       function updateOutput() {

@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>兒感門診模板速貼面板</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --pos-bg: #fef2f2;
+      --pos-border: #fca5a5;
+      --pos-text: #b91c1c;
+      --neg-bg: #f1f5f9;
+      --neg-border: #cbd5e1;
+      --neg-text: #475569;
+      --blank-bg: #ffffff;
+      --blank-border: #94a3b8;
+      --blank-text: #334155;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .date-picker-wrap input[type="date"] {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #94a3b8;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-preset {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-preset:hover {
+      background: #ccfbf1;
+      border-color: #5eead4;
+    }
+
+    .btn-reset {
+      color: #dc2626;
+      border-color: #fecaca;
+      background: #fef2f2;
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-reset:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    /* Main layout */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+      .right-panel {
+        position: static !important;
+      }
+    }
+
+    /* Left panel */
+    .module-selector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-light);
+    }
+
+    .module-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mod-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .mod-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .mod-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 5px rgba(13, 148, 136, 0.22);
+    }
+
+    .mod-chip code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      background: rgba(15, 23, 42, 0.06);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .mod-chip.active code {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    /* Module Cards */
+    .modules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .module-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .module-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .module-body {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+    }
+
+    .field-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .row-prefix {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f766e;
+      min-width: fit-content;
+      margin-right: 2px;
+    }
+
+    /* Tri-state toggle item */
+    .toggle-unit {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .tri-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      user-select: none;
+      border: 1px solid var(--neg-border);
+      background: var(--neg-bg);
+      color: var(--neg-text);
+    }
+
+    .tri-chip:hover {
+      filter: brightness(0.97);
+    }
+
+    .tri-chip .state-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 14px;
+      text-align: center;
+      display: inline-block;
+    }
+
+    .tri-chip[data-state="+"] {
+      background: var(--pos-bg);
+      border-color: var(--pos-border);
+      color: var(--pos-text);
+    }
+
+    .tri-chip[data-state="-"] {
+      background: var(--neg-bg);
+      border-color: var(--neg-border);
+      color: var(--neg-text);
+    }
+
+    .tri-chip[data-state=""] {
+      background: var(--blank-bg);
+      border: 1px dashed var(--blank-border);
+      color: var(--blank-text);
+    }
+
+    .tri-chip[data-state="done"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-hover);
+    }
+
+    .note-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      transition: all 0.12s ease;
+    }
+
+    .note-btn:hover {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .inline-input {
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      min-width: 84px;
+      max-width: 220px;
+    }
+
+    .inline-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.15);
+    }
+
+    .inline-input.wide {
+      min-width: 180px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    .inline-input.short {
+      width: 68px;
+      min-width: 60px;
+    }
+
+    .text-field-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Sub-toggle button (URI asthma/night cough) */
+    .sub-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      width: fit-content;
+    }
+
+    .sub-toggle-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+    }
+
+    .sub-toggle-btn.active {
+      border-style: solid;
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+    }
+
+    /* Rash type chips */
+    .option-chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .option-chip:hover {
+      border-color: var(--accent);
+    }
+
+    .option-chip.active {
+      background: var(--pos-bg);
+      border-color: var(--pos-border);
+      color: var(--pos-text);
+    }
+
+    /* Right panel (sticky) */
+    .right-panel {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .output-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .output-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent-hover);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .output-textarea {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text);
+      background: #f8fafc;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .output-textarea:focus {
+      background: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12);
+    }
+
+    .output-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .output-actions .btn-primary {
+      flex: 1;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-light);
+      padding-top: 4px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    .helper-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: -4px;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .checkbox-label input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">ID</div>
+        <div>
+          <h1>兒感門診模板速貼面板</h1>
+          <div class="brand-sub">零安裝・純前端無個資・跨院內電腦即開即用</div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <label class="date-picker-wrap" title="選擇看診日期">
+          <span>看診日</span>
+          <input type="date" id="opdDate" />
+        </label>
+
+        <div class="preset-group">
+          <button class="btn btn-preset" data-preset="uri">URI</button>
+          <button class="btn btn-preset" data-preset="gi">GI</button>
+          <button class="btn btn-preset" data-preset="rash">Rash</button>
+          <button class="btn btn-preset" data-preset="uti">UTI</button>
+          <button class="btn btn-preset" data-preset="fuo">FUO</button>
+          <button class="btn btn-preset" data-preset="vac">疫苗</button>
+        </div>
+
+        <button class="btn btn-reset" id="resetBtn" title="重設所有欄位與註解">全部重設</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <!-- Left Panel: Module Chips & Interactive Forms -->
+    <section class="left-panel">
+      <div class="module-selector-card">
+        <div class="section-label">
+          <span>選擇模組（可複選組合）</span>
+          <span class="hint-text">左鍵切換 - → + → 空白｜右鍵反向切換</span>
+        </div>
+        <div class="module-chips" id="moduleChips"></div>
+      </div>
+
+      <div class="modules-list" id="modulesList"></div>
+    </section>
+
+    <!-- Right Panel: Sticky Plain-Text Output -->
+    <aside class="right-panel">
+      <div class="output-card">
+        <div class="output-header">
+          <h2>病歷純文字預覽</h2>
+          <span class="status-pill" id="activeCountPill">2 個模組</span>
+        </div>
+
+        <div class="helper-bar">
+          <label class="checkbox-label">
+            <input type="checkbox" id="manualEditToggle" />
+            <span>手動微調模式（鎖定自動覆蓋）</span>
+          </label>
+          <button class="btn" id="syncBackBtn" style="padding: 3px 8px; font-size: 11.5px; display: none;">重新由左側產生</button>
+        </div>
+
+        <textarea id="outputTextarea" class="output-textarea" spellcheck="false" aria-label="病歷純文字預覽"></textarea>
+
+        <div class="output-actions">
+          <button class="btn btn-primary" id="copyBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            一鍵複製純文字
+          </button>
+          <button class="btn" id="clearTextBtn" title="清除右側手動文字或重新產生" style="padding: 10px 12px;">重整</button>
+        </div>
+
+        <div class="legend">
+          <span class="legend-item">
+            <span class="legend-dot" style="background:#f1f5f9;border:1px solid #cbd5e1;color:#475569;">-</span>
+            預設陰性
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot" style="background:#fef2f2;border:1px solid #fca5a5;color:#b91c1c;">+</span>
+            陽性（自動展開註解）
+          </span>
+          <span class="legend-item">
+            <span class="legend-dot" style="background:#fff;border:1px dashed #94a3b8;color:#334155;">&nbsp;</span>
+            留白必問
+          </span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast">已複製純文字！</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Module Definitions ----------
+      const MODULES = [
+        {
+          id: 'q_base',
+          name: '基底模組',
+          desc: '基本資訊',
+          defaultEnabled: true,
+          rows: [
+            [
+              { key: 'base_fever', type: 'tri', label: 'fever', defaultState: '', placeholder: 'peak °C, x d' }
+            ],
+            [
+              { key: 'base_ap', type: 'tri', label: 'Ap', defaultState: '', placeholder: '註解' },
+              { key: 'base_ac', type: 'tri', label: 'Ac', defaultState: '', placeholder: '註解' }
+            ],
+            [
+              { key: 'base_contact', type: 'text', label: 'contact hx', defaultVal: '', placeholder: '家人/學校/群聚...', wide: true }
+            ]
+          ]
+        },
+        {
+          id: 'q_uri',
+          name: '呼吸道／鼻竇／中耳',
+          desc: 'URI / Sinusitis / OM',
+          defaultEnabled: true,
+          rows: [
+            [
+              { key: 'uri_cough', type: 'tri', label: 'cough', defaultState: '', placeholder: '註解' },
+              { key: 'uri_sp', type: 'tri', label: 'Sp', defaultState: '-', placeholder: '顏色/量' },
+              { key: 'uri_rn', type: 'tri', label: 'r/n', defaultState: '', placeholder: '註解' },
+              { key: 'uri_nc', type: 'tri', label: 'n/c', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'uri_otalgia', type: 'tri', label: 'otalgia', defaultState: '-', placeholder: 'L/R/bil' },
+              { key: 'uri_headache', type: 'tri', label: 'headache', defaultState: '-', placeholder: '註解' },
+              { key: 'uri_facial', type: 'tri', label: 'facial pain', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'uri_ed', type: 'tri', label: 'ED', defaultState: '-', placeholder: 'L/R/bil' },
+              { key: 'uri_pnd', type: 'tri', label: 'PND', defaultState: '-', placeholder: '註解' },
+              { key: 'uri_sore', type: 'tri', label: 'sore throat', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'uri_wheez', type: 'tri', label: 'wheezing', defaultState: '-', placeholder: '註解' },
+              { key: 'uri_dyspnea', type: 'tri', label: 'dyspnea', defaultState: '-', placeholder: '註解' },
+              { key: 'uri_ex_intol', type: 'tri', label: 'exercise intolerance', defaultState: '-', placeholder: '註解' }
+            ]
+          ],
+          subToggle: {
+            id: 'uri_asthma',
+            label: '+ 氣喘／夜咳／過敏',
+            rows: [
+              [
+                { key: 'uri_night_cough', type: 'tri', label: 'night cough', defaultState: '-', placeholder: '註解' },
+                { key: 'uri_ptv', type: 'tri', label: 'post-tussive vomiting', defaultState: '-', placeholder: '註解' },
+                { key: 'uri_eye_itch', type: 'tri', label: 'eye itching', defaultState: '-', placeholder: '註解' }
+              ]
+            ]
+          }
+        },
+        {
+          id: 'q_gi',
+          name: '急性腸胃炎／腹瀉',
+          desc: 'AGE / GI',
+          defaultEnabled: false,
+          rows: [
+            [
+              { key: 'gi_diarrhea', type: 'tri', label: 'diarrhea', defaultState: '', placeholder: 'x /d' },
+              { key: 'gi_stool_type', type: 'tri', label: 'watery/mucoid/bloody', defaultState: '-', placeholder: '性狀' }
+            ],
+            [
+              { key: 'gi_vomiting', type: 'tri', label: 'vomiting', defaultState: '-', placeholder: 'x /d' },
+              { key: 'gi_bilious', type: 'tri', label: 'bilious', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'gi_abd', type: 'tri', label: 'abd pain', defaultState: '-', placeholder: '位置/絞痛' },
+              { key: 'gi_tenesmus', type: 'tri', label: 'tenesmus', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'gi_uo', type: 'tri', label: 'u/o', defaultState: '', placeholder: 'last' },
+              { key: 'gi_tears', type: 'tri', label: 'tears', defaultState: '+', placeholder: '註解' },
+              { key: 'gi_dry_lip', type: 'tri', label: 'dry lip', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'gi_diet', type: 'text', label: 'diet/travel/raw food hx', defaultVal: '', placeholder: '外食/生食/旅遊史...', wide: true }
+            ]
+          ]
+        },
+        {
+          id: 'q_rash',
+          name: '發燒／出疹',
+          desc: 'Fever / Rash',
+          defaultEnabled: false,
+          rows: [
+            [
+              { key: 'rash_rash', type: 'tri', label: 'rash', defaultState: '', placeholder: 'onset D , site' },
+              { key: 'rash_pruritus', type: 'tri', label: 'pruritus', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              {
+                key: 'rash_type',
+                type: 'rashType',
+                label: 'type',
+                options: ['maculopapular', 'vesicular', 'petechiae']
+              }
+            ],
+            [
+              { key: 'rash_conj', type: 'tri', label: 'conjunctivitis', defaultState: '-', placeholder: '註解' },
+              { key: 'rash_tongue', type: 'tri', label: 'strawberry tongue/fissured lip', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'rash_ln', type: 'tri', label: 'LN', defaultState: '-', placeholder: 'site/size' },
+              { key: 'rash_ext', type: 'tri', label: 'extremity swelling/erythema', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'rash_arth', type: 'tri', label: 'arthralgia/myalgia', defaultState: '-', placeholder: '註解' },
+              { key: 'rash_bcg', type: 'tri', label: 'BCG redness', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'rash_exp', type: 'text', label: 'exposure/travel/animal hx', defaultVal: '', placeholder: '接觸/旅遊/動物...', wide: true }
+            ]
+          ]
+        },
+        {
+          id: 'q_vac',
+          name: '疫苗評估',
+          desc: 'Vaccine',
+          defaultEnabled: false,
+          rows: [
+            [
+              { key: 'vac_name', type: 'text', label: 'vaccine', defaultVal: '', placeholder: '例如: Flu / PCV / MMR...', wide: true }
+            ],
+            [
+              { prefix: 'last vac reaction:', type: 'prefix' },
+              { key: 'vac_last_fever', type: 'tri', label: 'fever', defaultState: '-', placeholder: '註解' },
+              { key: 'vac_last_swell', type: 'tri', label: 'local swelling', defaultState: '-', placeholder: '註解' },
+              { key: 'vac_last_rash', type: 'tri', label: 'rash', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { prefix: 'today:', type: 'prefix' },
+              { key: 'vac_td_fever', type: 'tri', label: 'fever', defaultState: '-', placeholder: '註解' },
+              { key: 'vac_td_acute', type: 'tri', label: 'acute illness', defaultState: '-', placeholder: '註解' },
+              { key: 'vac_td_allergy', type: 'tri', label: 'allergy hx', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'vac_immuno', type: 'tri', label: 'immunodeficiency/steroid/IVIG (recent 3-11m)', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'vac_counsel', type: 'doneToggle', label: 'post-vac counseling', defaultState: 'done' }
+            ]
+          ]
+        },
+        {
+          id: 'q_uti',
+          name: 'UTI／排尿與便祕',
+          desc: 'UTI / BBD',
+          defaultEnabled: false,
+          rows: [
+            [
+              { key: 'uti_dysuria', type: 'tri', label: 'dysuria', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_freq', type: 'tri', label: 'frequency', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_urg', type: 'tri', label: 'urgency', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { prefix: 'urine:', type: 'prefix' },
+              { key: 'uti_foul', type: 'tri', label: 'foul-smell', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_cloudy', type: 'tri', label: 'cloudy', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_hematuria', type: 'tri', label: 'gross hematuria', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'uti_flank', type: 'tri', label: 'flank/suprapubic pain', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_vomit', type: 'tri', label: 'vomiting', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'uti_stool', type: 'tri', label: 'stool', defaultState: '', placeholder: 'x /d' },
+              { key: 'uti_hard', type: 'tri', label: 'hard', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_pain_bleed', type: 'tri', label: 'pain/bleeding', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_withhold', type: 'tri', label: 'withholding', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_encop', type: 'tri', label: 'encopresis', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { prefix: 'voiding:', type: 'prefix' },
+              { key: 'uti_hold', type: 'tri', label: 'holding', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_wet', type: 'tri', label: 'daytime/nocturnal wetting', defaultState: '-', placeholder: '註解' },
+              { key: 'uti_water', type: 'text', label: 'water intake', defaultVal: '', placeholder: 'mL/d 或少/足' }
+            ],
+            [
+              { key: 'uti_prev', type: 'text', label: 'prev UTI/RBUS/VCUG/VUR', defaultVal: '', placeholder: '既往泌尿道感染或影像史...', wide: true }
+            ]
+          ]
+        },
+        {
+          id: 'q_ln',
+          name: '頸部淋巴結／FUO',
+          desc: 'LN / FUO',
+          defaultEnabled: false,
+          rows: [
+            [
+              { prefix: 'LN:', type: 'prefix' },
+              { key: 'ln_site', type: 'text', label: 'site', defaultVal: '', placeholder: 'L/R level', short: true },
+              { key: 'ln_dur', type: 'text', label: 'onset/dur', defaultVal: '', placeholder: 'x d/wk', short: true },
+              { key: 'ln_size', type: 'text', label: 'size', defaultVal: '', placeholder: 'cm', short: true, suffix: 'cm' },
+              { key: 'ln_trend', type: 'text', label: 'trend', defaultVal: '', placeholder: '變大/持平/縮小', short: false }
+            ],
+            [
+              { prefix: 'local:', type: 'prefix' },
+              { key: 'ln_tender', type: 'tri', label: 'tenderness', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_erythema', type: 'tri', label: 'erythema', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_warmth', type: 'tri', label: 'warmth', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_fluct', type: 'tri', label: 'fluctuance', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_hard', type: 'tri', label: 'hard/fixed', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { prefix: 'focus:', type: 'prefix' },
+              { key: 'ln_dental', type: 'tri', label: 'dental/caries', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_sore', type: 'tri', label: 'sore throat', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_skin', type: 'tri', label: 'scalp/skin lesion', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { prefix: 'B sx:', type: 'prefix' },
+              { key: 'ln_bw', type: 'tri', label: 'BW loss', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_sweat', type: 'tri', label: 'night sweats', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_bone', type: 'tri', label: 'bone/joint pain', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_pallor', type: 'tri', label: 'pallor/petechiae', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { prefix: 'exposure:', type: 'prefix' },
+              { key: 'ln_cat', type: 'tri', label: 'cat/animal/tick', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_tb', type: 'tri', label: 'TB contact', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_travel', type: 'tri', label: 'travel', defaultState: '-', placeholder: '註解' },
+              { key: 'ln_raw', type: 'tri', label: 'raw milk/food', defaultState: '-', placeholder: '註解' }
+            ],
+            [
+              { key: 'ln_drug', type: 'tri', label: 'new drug/med', defaultState: '-', placeholder: '藥名' },
+              { key: 'ln_prev', type: 'tri', label: 'prev similar episode', defaultState: '-', placeholder: '註解' }
+            ]
+          ]
+        }
+      ];
+
+      const PRESETS = {
+        uri: ['q_base', 'q_uri'],
+        gi: ['q_base', 'q_gi'],
+        rash: ['q_base', 'q_rash'],
+        uti: ['q_base', 'q_uti'],
+        fuo: ['q_base', 'q_ln', 'q_rash'],
+        vac: ['q_vac']
+      };
+
+      // ---------- State ----------
+      let activeModules = new Set();
+      let subToggles = {};
+      let fields = {};       // key -> { state: '-'|'+'|''|'done', note: '', showNote: false, val: '', selected: Set, custom: '' }
+      let manualMode = false;
+
+      function getTodayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function initDefaultState() {
+        activeModules = new Set(MODULES.filter(m => m.defaultEnabled).map(m => m.id));
+        subToggles = { uri_asthma: false };
+        fields = {};
+
+        MODULES.forEach(mod => {
+          const allRows = [...mod.rows];
+          if (mod.subToggle) {
+            allRows.push(...mod.subToggle.rows);
+          }
+          allRows.forEach(row => {
+            row.forEach(item => {
+              if (item.type === 'tri') {
+                fields[item.key] = {
+                  state: item.defaultState,
+                  note: '',
+                  showNote: false
+                };
+              } else if (item.type === 'text') {
+                fields[item.key] = { val: item.defaultVal || '' };
+              } else if (item.type === 'doneToggle') {
+                fields[item.key] = { state: item.defaultState || 'done' };
+              } else if (item.type === 'rashType') {
+                fields[item.key] = { selected: [], custom: '' };
+              }
+            });
+          });
+        });
+
+        const dateInput = document.getElementById('opdDate');
+        if (!dateInput.value) {
+          dateInput.value = getTodayISO();
+        }
+      }
+
+      function formatMMDD() {
+        const val = document.getElementById('opdDate').value;
+        if (!val) {
+          const d = new Date();
+          return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        }
+        const parts = val.split('-');
+        return `${parts[1]}/${parts[2]}`;
+      }
+
+      // ---------- Plain Text Generator ----------
+      function formatItem(item) {
+        if (item.type === 'tri') {
+          const f = fields[item.key];
+          const note = (f.note || '').trim();
+          if (f.state === '-') {
+            return note ? `${item.label}: - (${note})` : `${item.label}: -`;
+          }
+          if (f.state === '+') {
+            return note ? `${item.label}: + (${note})` : `${item.label}: +`;
+          }
+          // blank
+          return note ? `${item.label}: ${note}` : `${item.label}: `;
+        }
+
+        if (item.type === 'text') {
+          const val = (fields[item.key].val || '').trim();
+          if (item.suffix && val) {
+            return `${item.label}: ${val} ${item.suffix}`;
+          }
+          return val ? `${item.label}: ${val}` : `${item.label}: `;
+        }
+
+        if (item.type === 'doneToggle') {
+          const state = fields[item.key].state;
+          if (state === 'done') return `${item.label}: done`;
+          if (state === 'pending') return `${item.label}: pending`;
+          return `${item.label}: `;
+        }
+
+        if (item.type === 'rashType') {
+          const f = fields[item.key];
+          const chosen = [...f.selected];
+          if ((f.custom || '').trim()) {
+            chosen.push(f.custom.trim());
+          }
+          if (chosen.length > 0) {
+            return `${item.label}: ${chosen.join(' / ')}`;
+          }
+          return `${item.label}: maculopapular / vesicular / petechiae`;
+        }
+
+        return '';
+      }
+
+      function generateOutput() {
+        const lines = [];
+        lines.push(`${formatMMDD()} OPD:`);
+
+        MODULES.forEach(mod => {
+          if (!activeModules.has(mod.id)) return;
+
+          const allRows = [...mod.rows];
+          if (mod.subToggle && subToggles[mod.subToggle.id]) {
+            allRows.push(...mod.subToggle.rows);
+          }
+
+          allRows.forEach(row => {
+            let prefix = '';
+            const parts = [];
+            row.forEach(item => {
+              if (item.type === 'prefix') {
+                prefix = item.prefix;
+              } else {
+                parts.push(formatItem(item));
+              }
+            });
+            const joined = parts.join(', ');
+            lines.push(prefix ? `${prefix} ${joined}` : joined);
+          });
+        });
+
+        return lines.join('\n');
+      }
+
+      function updateOutput() {
+        const pill = document.getElementById('activeCountPill');
+        pill.textContent = `${activeModules.size} 個模組`;
+
+        if (manualMode) return;
+        const textarea = document.getElementById('outputTextarea');
+        textarea.value = generateOutput();
+      }
+
+      // ---------- Tri-state Cycling ----------
+      function cycleState(current, reverse = false) {
+        const order = ['-', '+', ''];
+        const idx = order.indexOf(current);
+        if (idx === -1) return '-';
+        if (!reverse) {
+          return order[(idx + 1) % order.length];
+        } else {
+          return order[(idx - 1 + order.length) % order.length];
+        }
+      }
+
+      // ---------- Render UI ----------
+      function renderModuleChips() {
+        const container = document.getElementById('moduleChips');
+        container.innerHTML = '';
+
+        MODULES.forEach(mod => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mod-chip' + (activeModules.has(mod.id) ? ' active' : '');
+          btn.innerHTML = `<code>${mod.id}</code><span>${mod.name}</span>`;
+          btn.addEventListener('click', () => {
+            if (activeModules.has(mod.id)) {
+              activeModules.delete(mod.id);
+            } else {
+              activeModules.add(mod.id);
+            }
+            renderModuleChips();
+            renderModuleCards();
+            updateOutput();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function createRowEl(row) {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'field-row';
+
+        row.forEach(item => {
+          if (item.type === 'prefix') {
+            const span = document.createElement('span');
+            span.className = 'row-prefix';
+            span.textContent = item.prefix;
+            rowEl.appendChild(span);
+            return;
+          }
+
+          if (item.type === 'tri') {
+            const f = fields[item.key];
+            const unit = document.createElement('div');
+            unit.className = 'toggle-unit';
+
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'tri-chip';
+            chip.setAttribute('data-state', f.state);
+
+            const labelSpan = document.createElement('span');
+            labelSpan.textContent = item.label;
+
+            const badge = document.createElement('span');
+            badge.className = 'state-badge';
+            badge.textContent = f.state === '' ? ' ' : f.state;
+
+            chip.appendChild(labelSpan);
+            chip.appendChild(badge);
+
+            const handleToggle = (reverse) => {
+              f.state = cycleState(f.state, reverse);
+              if (f.state === '+') {
+                f.showNote = true;
+              }
+              renderModuleCards();
+              updateOutput();
+            };
+
+            chip.addEventListener('click', () => handleToggle(false));
+            chip.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              handleToggle(true);
+            });
+
+            unit.appendChild(chip);
+
+            // Note button
+            const noteBtn = document.createElement('button');
+            noteBtn.type = 'button';
+            noteBtn.className = 'note-btn';
+            noteBtn.title = '新增/編輯簡短註解';
+            noteBtn.textContent = '✎';
+            noteBtn.addEventListener('click', () => {
+              f.showNote = !f.showNote;
+              renderModuleCards();
+            });
+            unit.appendChild(noteBtn);
+
+            // Show inline input if + or user clicked pencil or has note text
+            if (f.showNote || f.state === '+' || f.note.trim() !== '') {
+              const input = document.createElement('input');
+              input.type = 'text';
+              input.className = 'inline-input';
+              input.value = f.note;
+              input.placeholder = item.placeholder || '註解';
+              input.addEventListener('input', (e) => {
+                f.note = e.target.value;
+                updateOutput();
+              });
+              unit.appendChild(input);
+            }
+
+            rowEl.appendChild(unit);
+            return;
+          }
+
+          if (item.type === 'text') {
+            const f = fields[item.key];
+            const wrap = document.createElement('label');
+            wrap.className = 'text-field-wrap';
+
+            const lbl = document.createElement('span');
+            lbl.textContent = `${item.label}:`;
+            wrap.appendChild(lbl);
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'inline-input' + (item.wide ? ' wide' : '') + (item.short ? ' short' : '');
+            input.value = f.val;
+            input.placeholder = item.placeholder || '';
+            input.addEventListener('input', (e) => {
+              f.val = e.target.value;
+              updateOutput();
+            });
+            wrap.appendChild(input);
+
+            if (item.suffix) {
+              const suf = document.createElement('span');
+              suf.textContent = item.suffix;
+              suf.style.fontSize = '12px';
+              wrap.appendChild(suf);
+            }
+
+            rowEl.appendChild(wrap);
+            return;
+          }
+
+          if (item.type === 'doneToggle') {
+            const f = fields[item.key];
+            const order = ['done', 'pending', ''];
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'tri-chip';
+            chip.setAttribute('data-state', f.state === 'done' ? 'done' : f.state === 'pending' ? '+' : '');
+            chip.innerHTML = `<span>${item.label}:</span><span class="state-badge" style="min-width:auto">${f.state || 'blank'}</span>`;
+            chip.addEventListener('click', () => {
+              const idx = order.indexOf(f.state);
+              f.state = order[(idx + 1) % order.length];
+              renderModuleCards();
+              updateOutput();
+            });
+            rowEl.appendChild(chip);
+            return;
+          }
+
+          if (item.type === 'rashType') {
+            const f = fields[item.key];
+            const prefix = document.createElement('span');
+            prefix.className = 'row-prefix';
+            prefix.textContent = `${item.label}:`;
+            rowEl.appendChild(prefix);
+
+            item.options.forEach(opt => {
+              const optBtn = document.createElement('button');
+              optBtn.type = 'button';
+              const isSelected = f.selected.includes(opt);
+              optBtn.className = 'option-chip' + (isSelected ? ' active' : '');
+              optBtn.textContent = opt;
+              optBtn.addEventListener('click', () => {
+                if (f.selected.includes(opt)) {
+                  f.selected = f.selected.filter(x => x !== opt);
+                } else {
+                  f.selected.push(opt);
+                }
+                renderModuleCards();
+                updateOutput();
+              });
+              rowEl.appendChild(optBtn);
+            });
+
+            const customInput = document.createElement('input');
+            customInput.type = 'text';
+            customInput.className = 'inline-input';
+            customInput.placeholder = '其他皮疹型態';
+            customInput.value = f.custom;
+            customInput.addEventListener('input', (e) => {
+              f.custom = e.target.value;
+              updateOutput();
+            });
+            rowEl.appendChild(customInput);
+          }
+        });
+
+        return rowEl;
+      }
+
+      function renderModuleCards() {
+        const list = document.getElementById('modulesList');
+        list.innerHTML = '';
+
+        const activeList = MODULES.filter(m => activeModules.has(m.id));
+        if (activeList.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = '請從上方點選至少一個模組，或使用右上角快速組合按鈕（URI / GI / Rash / UTI / FUO / 疫苗）。';
+          list.appendChild(empty);
+          return;
+        }
+
+        activeList.forEach(mod => {
+          const card = document.createElement('div');
+          card.className = 'module-card';
+
+          const header = document.createElement('div');
+          header.className = 'module-header';
+          header.innerHTML = `
+            <div class="module-title">
+              <span class="module-code">${mod.id}</span>
+              <span>${mod.name}</span>
+              <span style="font-size:12px;font-weight:500;color:#64748b;">${mod.desc}</span>
+            </div>
+          `;
+          card.appendChild(header);
+
+          const body = document.createElement('div');
+          body.className = 'module-body';
+
+          mod.rows.forEach(row => {
+            body.appendChild(createRowEl(row));
+          });
+
+          if (mod.subToggle) {
+            const st = mod.subToggle;
+            const isOpen = !!subToggles[st.id];
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = 'sub-toggle-btn' + (isOpen ? ' active' : '');
+            toggleBtn.textContent = isOpen ? '− 收合 氣喘／夜咳／過敏' : st.label;
+            toggleBtn.addEventListener('click', () => {
+              subToggles[st.id] = !subToggles[st.id];
+              renderModuleCards();
+              updateOutput();
+            });
+            body.appendChild(toggleBtn);
+
+            if (isOpen) {
+              st.rows.forEach(row => {
+                body.appendChild(createRowEl(row));
+              });
+            }
+          }
+
+          card.appendChild(body);
+          list.appendChild(card);
+        });
+      }
+
+      // ---------- Toast & Copy ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 1800);
+      }
+
+      function fallbackCopy(text) {
+        const textarea = document.getElementById('outputTextarea');
+        const prevStart = textarea.selectionStart;
+        const prevEnd = textarea.selectionEnd;
+        textarea.select();
+        textarea.setSelectionRange(0, text.length);
+        try {
+          document.execCommand('copy');
+          showToast('已複製純文字！可直接貼進病歷');
+        } catch (err) {
+          showToast('複製失敗，請手動 Ctrl+C');
+        }
+        textarea.setSelectionRange(prevStart, prevEnd);
+      }
+
+      function copyPlainText() {
+        const text = document.getElementById('outputTextarea').value;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast('已複製純文字！可直接貼進病歷'))
+            .catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      document.getElementById('opdDate').addEventListener('change', updateOutput);
+
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const presetKey = btn.getAttribute('data-preset');
+          if (PRESETS[presetKey]) {
+            activeModules = new Set(PRESETS[presetKey]);
+            manualMode = false;
+            document.getElementById('manualEditToggle').checked = false;
+            document.getElementById('syncBackBtn').style.display = 'none';
+            renderModuleChips();
+            renderModuleCards();
+            updateOutput();
+            showToast(`已切換組合：${btn.textContent}`);
+          }
+        });
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        manualMode = false;
+        document.getElementById('manualEditToggle').checked = false;
+        document.getElementById('syncBackBtn').style.display = 'none';
+        initDefaultState();
+        renderModuleChips();
+        renderModuleCards();
+        updateOutput();
+        showToast('已全部重設為預設值');
+      });
+
+      document.getElementById('copyBtn').addEventListener('click', copyPlainText);
+
+      document.getElementById('clearTextBtn').addEventListener('click', () => {
+        manualMode = false;
+        document.getElementById('manualEditToggle').checked = false;
+        document.getElementById('syncBackBtn').style.display = 'none';
+        updateOutput();
+        showToast('已重新同步預覽文字');
+      });
+
+      document.getElementById('manualEditToggle').addEventListener('change', (e) => {
+        manualMode = e.target.checked;
+        document.getElementById('syncBackBtn').style.display = manualMode ? 'inline-flex' : 'none';
+        if (!manualMode) {
+          updateOutput();
+        }
+      });
+
+      document.getElementById('syncBackBtn').addEventListener('click', () => {
+        manualMode = false;
+        document.getElementById('manualEditToggle').checked = false;
+        document.getElementById('syncBackBtn').style.display = 'none';
+        updateOutput();
+      });
+
+      // Boot
+      initDefaultState();
+      renderModuleChips();
+      renderModuleCards();
+      updateOutput();
+    })();
+  </script>
+</body>
+</html>

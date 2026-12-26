@@ -742,6 +742,7 @@
         </label>
 
         <div class="preset-group">
+          <button class="btn btn-preset" data-preset="URI_common">URI_common</button>
           <button class="btn btn-preset" data-preset="uri">URI</button>
           <button class="btn btn-preset" data-preset="gi">GI</button>
           <button class="btn btn-preset" data-preset="rash">Rash</button>
@@ -827,6 +828,8 @@
       const symptom = (key, label) => ({ key, label, type: 'tri', defaultState: '' });
       const choice = (key, label, options) => ({ key, label, options, type: 'choice' });
       const asthmaPlan = '兒童氣喘症狀衛教與問卷';
+      const ratings = ['fair', 'suboptimal', 'poor'];
+      const ratingRows = [ [choice('base_ap', 'Ap', ratings)], [choice('base_ac', 'Ac', ratings)] ];
       const MODULES = [
         {
           id: 'q_base',
@@ -837,10 +840,7 @@
             [
               { key: 'base_fever', type: 'tri', label: 'fever', defaultState: '', placeholder: 'peak °C, x d' }
             ],
-            [
-              { key: 'base_ap', type: 'tri', label: 'Ap', defaultState: '', placeholder: '註解' },
-              { key: 'base_ac', type: 'tri', label: 'Ac', defaultState: '', placeholder: '註解' }
-            ],
+            ...ratingRows,
             [
               { key: 'base_contact', type: 'text', label: 'contact hx', defaultVal: '', placeholder: '家人/學校/群聚...', wide: true }
             ]
@@ -885,6 +885,18 @@
               ]
             ]
           }
+        },
+        {
+          id: 'q_uri_common', name: 'URI_common', desc: '常用上呼吸道症狀', defaultEnabled: false,
+          rows: [
+            [{ ...symptom('base_fever', 'fever'), placeholder: 'peak °C, x d' }],
+            [symptom('uri_cough', 'cough'), symptom('uri_sp', 'Sp'), symptom('uri_rn', 'r/n'), symptom('uri_nc', 'n/c')],
+            [symptom('uri_otalgia', 'otalgia'), symptom('uri_headache', 'headache'),
+             symptom('common_facial', 'facial tenderness/fullness'), symptom('uri_sore', 'sore throat')],
+            [{ type: 'prefix', prefix: 'ED:' }, symptom('ed_right', "R't"), symptom('ed_left', "L't")],
+            [symptom('uri_pnd', 'PND')],
+            ...ratingRows
+          ]
         },
         {
           id: 'q_gi',
@@ -1136,12 +1148,17 @@
       const sharedSymptoms = new Set(MODULES.find(m => m.id === 'q_asthma').rows.flat()
         .filter(item => item.key.startsWith('uri_')).map(item => item.key));
 
+      const commonKeys = new Set(MODULES.find(m => m.id === 'q_uri_common').rows.flat().map(i => i.key).filter(Boolean));
       function visibleRow(mod, row) {
+        if (activeModules.has('q_uri_common') && mod.id !== 'q_uri_common') {
+          row = row.filter(item => !commonKeys.has(item.key) && item.key !== 'uri_ed');
+        }
         return mod.id === 'q_uri' && activeModules.has('q_asthma')
           ? row.filter(item => !sharedSymptoms.has(item.key)) : row;
       }
 
       const PRESETS = {
+        URI_common: ['q_uri_common'],
         uri: ['q_base', 'q_uri'],
         gi: ['q_base', 'q_gi'],
         rash: ['q_base', 'q_rash'],
@@ -1182,7 +1199,9 @@
               if (item.type === 'tri') {
                 fields[item.key] ??= {
                   get state() {
-                    return this.selectedState ?? (activeModules.has('q_asthma') && sharedSymptoms.has(item.key) ? '' : item.defaultState);
+                    const blank = (activeModules.has('q_uri_common') && commonKeys.has(item.key)) ||
+                      (activeModules.has('q_asthma') && sharedSymptoms.has(item.key));
+                    return this.selectedState ?? (blank ? '' : item.defaultState);
                   },
                   set state(value) { this.selectedState = value; },
                   note: '',
@@ -1279,7 +1298,7 @@
             visibleRow(mod, row).forEach(item => {
               if (item.type === 'prefix') return;
               const label = item.label.trim().toLowerCase();
-              const text = formatItem(item);
+              const text = prefix === 'ED:' ? formatItem(item).replace(': ', '= ') : formatItem(item);
               // Keep vaccine history and today's findings with their own prefixes.
               if (prefix) {
                 if (label === 'fever') hasFever = true;
@@ -1299,7 +1318,8 @@
 
         if (activeModules.has('q_asthma') && subToggles.plan) lines.push('Plan: ' + asthmaPlan);
         const output = [`${formatMMDD()} OPD:`, ...fever, ...contextualFever, ...lines, ...contact];
-        if (ap.length || ac.length) output.push([...ap, ...ac].join(', '));
+        if (activeModules.has('q_uri_common')) output.push(...ap, ...ac);
+        else if (ap.length || ac.length) output.push([...ap, ...ac].join(', '));
         return output.join('\n');
       }
 

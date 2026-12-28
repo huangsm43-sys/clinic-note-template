@@ -752,6 +752,7 @@
           <button class="btn btn-preset" data-preset="heme">HEME</button>
           <button class="btn btn-preset" data-preset="asthma">氣喘追蹤</button>
           <button class="btn btn-preset" data-preset="asthmaHx">疑似氣喘病史</button>
+          <button class="btn btn-preset" data-preset="tb">TB 接觸／LTBI</button>
         </div>
 
         <button class="btn btn-reset" id="resetBtn" title="重設所有欄位與註解">全部重設</button>
@@ -828,6 +829,7 @@
       const symptom = (key, label) => ({ key, label, type: 'tri', defaultState: '' });
       const choice = (key, label, options) => ({ key, label, options, type: 'choice' });
       const asthmaPlan = '兒童氣喘症狀衛教與問卷';
+      const tbText = (key, label, placeholder) => ({ key, label, placeholder, type: 'text', wide: true });
       const ratings = ['fair', 'suboptimal', 'poor'];
       const ratingRows = [ [choice('base_ap', 'Ap', ratings)], [choice('base_ac', 'Ac', ratings)] ];
       const MODULES = [
@@ -1143,6 +1145,25 @@
             [symptom('as_between', 'Asthma-like symptoms between wheezing episodes')],
             [{ key: 'as_response', type: 'text', label: 'Response to SABA/ICS', wide: true, placeholder: 'SABA、ICS 各自的反應與使用時間' }]
           ]
+        },
+        {
+          id: 'q_tb', name: 'TB 接觸者／r/o LTBI', desc: 'Exposure, evaluation and follow-up', defaultEnabled: false,
+          rows: [
+            [{ ...symptom('base_fever', 'fever'), placeholder: '最高體溫／持續時間' }],
+            [tbText('tb_exposure', 'TB exposure', '指標個案關係／同住或接觸場域／頻率與期間')],
+            [tbText('tb_last_contact', 'Last TB exposure', '日期／是否仍持續接觸')],
+            [tbText('tb_source', 'Source case', '肺部或肺外／傳染性／已知藥敏')],
+            [tbText('tb_risk', 'Relevant history / risk factors', 'BCG／既往 TB 或 LTBI 及治療／免疫抑制')],
+            [{ ...symptom('uri_cough', 'cough'), placeholder: '持續時間' },
+             symptom('tb_night_sweats', 'night sweats'), symptom('tb_hemoptysis', 'hemoptysis')],
+            [symptom('tb_weight', 'weight loss / poor weight gain'), symptom('tb_fatigue', 'fatigue')],
+            [tbText('tb_igra', 'IGRA', '採檢日期／結果／待報告')],
+            [tbText('tb_tst', 'TST', '判讀日期／硬結大小（mm）')],
+            [tbText('tb_cxr', 'CXR', '日期／所見')],
+            [tbText('tb_other_tests', 'Other TB tests', '如有送驗，記錄檢體／日期／結果')],
+            [tbText('tb_assessment', 'TB assessment', '評估及判斷依據')],
+            [tbText('tb_plan', 'TB plan / follow-up', '待完成檢查／預計複檢或回診日期／轉介')]
+          ]
         }
       ];
       const sharedSymptoms = new Set(MODULES.find(m => m.id === 'q_asthma').rows.flat()
@@ -1150,6 +1171,12 @@
 
       const commonKeys = new Set(MODULES.find(m => m.id === 'q_uri_common').rows.flat().map(i => i.key).filter(Boolean));
       function visibleRow(mod, row) {
+        if (mod.id === 'q_tb') {
+          const feverShown = activeModules.has('q_base') || activeModules.has('q_uri_common');
+          const coughShown = ['q_uri', 'q_uri_common', 'q_asthma'].some(id => activeModules.has(id));
+          return row.filter(item => !(feverShown && item.key === 'base_fever') &&
+            !(coughShown && item.key === 'uri_cough'));
+        }
         if (activeModules.has('q_uri_common') && mod.id !== 'q_uri_common') {
           row = row.filter(item => !commonKeys.has(item.key) && item.key !== 'uri_ed');
         }
@@ -1167,7 +1194,8 @@
         vac: ['q_vac'],
         heme: ['q_heme'],
         asthma: ['q_asthma'],
-        asthmaHx: ['q_asthma_hx']
+        asthmaHx: ['q_asthma_hx'],
+        tb: ['q_tb']
       };
 
       // ---------- State ----------

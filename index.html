@@ -755,6 +755,7 @@
           <button class="btn btn-preset" data-preset="tb">TB 接觸／LTBI</button>
           <button class="btn btn-preset" data-preset="ar">鼻炎診斷</button>
           <button class="btn btn-preset" data-preset="arFollow">鼻炎追蹤</button>
+          <button class="btn btn-preset" data-preset="hbv">B 肝追蹤</button>
         </div>
 
         <button class="btn btn-reset" id="resetBtn" title="重設所有欄位與註解">全部重設</button>
@@ -1185,6 +1186,24 @@
           ]
         },
         {
+          id: 'q_hbv', name: '母親 B 肝帶原嬰兒追蹤', desc: '滿 12 個月・PVST', defaultEnabled: false,
+          rows: [
+            [{ ...choice('hb_mom', 'Maternal HBsAg', ['+', '-', 'unknown']), defaultVal: '+' }],
+            [choice('hb_e', 'Maternal HBeAg', ['+', '-', 'unknown'])],
+            [wideText('hb_dna', 'Maternal HBV DNA', '數值及單位')],
+            [choice('hb_av', 'Maternal antiviral therapy during pregnancy', ['+', '-', 'unknown'])],
+            [wideText('hb_drug', 'Maternal antiviral drug', '藥名（選填）')],
+            [{ key: 'hb_ga', label: 'GA', type: 'text', inputType: 'number', suffix: 'wks', short: true },
+             { key: 'hb_bw', label: 'BBW', type: 'text', inputType: 'number', suffix: 'g', short: true }],
+            [choice('hb_ig', 'HBIG at birth', ['+', '-', 'unknown'])],
+            [choice('hb_birth', 'HBV vaccine at birth', ['+', '-', 'unknown'])],
+            [choice('hb_series', 'HBV vaccination series completed', ['+', '-', 'unknown'])],
+            [{ ...wideText('hb_date', 'Date of last HBV vaccination', ''), inputType: 'date' }],
+            [choice('hb_ag', 'HBsAg', ['+', '-', 'pending'])],
+            [wideText('hb_ab', 'anti-HBs', '數值（mIU/mL）或 pending')]
+          ]
+        },
+        {
           id: 'q_tb', name: 'TB 接觸者／r/o LTBI', desc: 'Exposure, evaluation and follow-up', defaultEnabled: false,
           rows: [
             [{ ...symptom('base_fever', 'fever'), placeholder: '最高體溫／持續時間' }],
@@ -1209,6 +1228,10 @@
 
       const commonKeys = new Set(MODULES.find(m => m.id === 'q_uri_common').rows.flat().map(i => i.key).filter(Boolean));
       function visibleRow(mod, row) {
+        if (mod.id === 'q_hbv') {
+          if (row[0].key === 'hb_drug' && fields.hb_av.val !== '+') return [];
+          if (subToggles.compact && ['hb_dna', 'hb_av', 'hb_drug', 'hb_ga'].includes(row[0].key)) return [];
+        }
         if (mod.id === 'q_ar_follow') {
           return activeModules.has('q_ar') ? row.filter(item => ['ar_tx', 'ar_response'].includes(item.key)) : row;
         }
@@ -1241,6 +1264,7 @@
         heme: ['q_heme'],
         asthma: ['q_asthma'],
         asthmaHx: ['q_asthma_hx'],
+        hbv: ['q_hbv'],
         tb: ['q_tb'],
         ar: ['q_ar'],
         arFollow: ['q_ar_follow']
@@ -1332,6 +1356,7 @@
 
         if (item.type === 'text') {
           const val = (fields[item.key].val || '').trim();
+          if (item.key === 'hb_ab' && /^\d+(?:\.\d+)?$/.test(val)) return 'anti-HBs: ' + val + ' mIU/mL';
           if (item.suffix && val) {
             return `${item.label}: ${val} ${item.suffix}`;
           }
@@ -1360,6 +1385,17 @@
         return '';
       }
 
+      function hbReview() {
+        const ag = fields.hb_ag.val;
+        const ab = fields.hb_ab.val.trim();
+        if (ag === '+') return ['嬰兒 HBsAg 陽性，需進一步評估。', 'Further evaluation for HBV infection and referral to pediatric gastroenterology.'];
+        if (!ag && !ab) return ['待檢驗', 'Check HBsAg and anti-HBs today.'];
+        if (ag !== '-' || !/^\d+(?:\.\d+)?$/.test(ab)) return ['請確認嬰兒 HBsAg 及 anti-HBs 定量結果。'];
+        if (fields.hb_series.val !== '+') return ['請先確認已完成疫苗系列。'];
+        if (Number(ab) >= 10) return ['anti-HBs ≥10 mIU/mL，達保護濃度。', 'Protective immunity confirmed.'];
+        return ['anti-HBs <10 mIU/mL，評估再接種及複檢。', 'HBV revaccination and follow-up serology.'];
+      }
+
       function generateOutput() {
         const fever = [], contextualFever = [], lines = [], contact = [], ap = [], ac = [];
 
@@ -1377,6 +1413,7 @@
             let hasFever = false;
             visibleRow(mod, row).forEach(item => {
               if (item.type === 'prefix') return;
+              if (item.key === 'hb_drug' && !fields.hb_drug.val.trim()) return;
               const label = item.label.trim().toLowerCase();
               const text = prefix === 'ED:' ? formatItem(item).replace(': ', '= ') : formatItem(item);
               // Keep vaccine history and today's findings with their own prefixes.
@@ -1397,6 +1434,9 @@
         });
 
         if (activeModules.has('q_asthma') && subToggles.plan) lines.push('Plan: ' + asthmaPlan);
+        if (activeModules.has('q_hbv') && subToggles.hbPlan && subToggles.hbPlan === hbReview()[1]) {
+          lines.push('Plan: ' + subToggles.hbPlan);
+        }
         const output = [`${formatMMDD()} OPD:`, ...fever, ...contextualFever, ...lines, ...contact];
         if (activeModules.has('q_uri_common')) output.push(...ap, ...ac);
         else if (ap.length || ac.length) output.push([...ap, ...ac].join(', '));
@@ -1404,6 +1444,15 @@
       }
 
       function updateOutput() {
+        const review = document.getElementById('hbReview');
+        if (review) {
+          const [hint, plan] = hbReview();
+          if (subToggles.hbPlan !== plan) subToggles.hbPlan = '';
+          review.querySelector('div').textContent = hint;
+          review.querySelector('label').hidden = !plan;
+          review.querySelector('span').textContent = plan ? ' 附加 Plan：' + plan : '';
+          review.querySelector('input').checked = !!subToggles.hbPlan;
+        }
         const pill = document.getElementById('activeCountPill');
         pill.textContent = `${activeModules.size} 個模組`;
 
@@ -1475,6 +1524,7 @@
               btn.setAttribute('aria-pressed', field.val === option);
               btn.onclick = () => {
                 field.val = field.val === option ? '' : option;
+                if (item.key === 'hb_av') renderModuleCards();
                 for (const b of rowEl.querySelectorAll('button')) b.setAttribute('aria-pressed', b.textContent === field.val);
                 updateOutput();
               };
@@ -1560,7 +1610,8 @@
             wrap.appendChild(lbl);
 
             const input = document.createElement('input');
-            input.type = 'text';
+            input.type = item.inputType || 'text';
+            if (input.type === 'number') input.step = 'any';
             input.className = 'inline-input' + (item.wide ? ' wide' : '') + (item.short ? ' short' : '');
             input.value = f.val;
             input.placeholder = item.placeholder || '';
@@ -1675,7 +1726,28 @@
             const visible = visibleRow(mod, row);
             if (visible.length) body.appendChild(createRowEl(visible));
           };
+          if (mod.id === 'q_hbv') {
+            const compact = document.createElement('button');
+            compact.className = 'sub-toggle-btn';
+            compact.textContent = subToggles.compact ? '展開並輸出孕期與出生資料' : '精簡模式（收合並省略孕期與出生資料）';
+            compact.onclick = () => {
+              subToggles.compact = !subToggles.compact;
+              renderModuleCards();
+              updateOutput();
+            };
+            body.append(compact);
+          }
           mod.rows.forEach(appendRow);
+          if (mod.id === 'q_hbv') {
+            const review = document.createElement('div');
+            review.id = 'hbReview';
+            review.innerHTML = '<div aria-live="polite"></div><label><input type="checkbox"><span></span></label>';
+            review.querySelector('input').onchange = e => {
+              subToggles.hbPlan = e.target.checked ? hbReview()[1] : '';
+              updateOutput();
+            };
+            body.append(review);
+          }
           if (mod.id === 'q_asthma') {
             const label = document.createElement('label');
             label.className = 'field-row';
